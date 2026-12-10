@@ -1,0 +1,103 @@
+filebeat.inputs:
+  - type: filestream
+    id: ps-home
+    paths:
+      - /home/naomi/A2_logs_final/notice.log
+      - /home/naomi/B_logs_final/notice.log
+    parsers:
+      - ndjson: {target: "", overwrite_keys: true}
+    fields_under_root: true
+    fields: {attack: portscan}
+    processors:
+      - dissect:
+          tokenizer: "/home/naomi/%{dataset}/%{logtype}.log"
+          field: "log.file.path"
+          target_prefix: ""
+
+  - type: filestream
+    id: ps-thesis
+    prospector.scanner.fingerprint.enabled: false
+    file_identity.native: ~
+    paths:
+      - /home/naomi/thesis-lab/C_logs/notice.log
+      - /home/naomi/thesis-lab/C_logs_A2net/notice.log
+      - /home/naomi/thesis-lab/C_logs_calibrated/notice.log
+    parsers:
+      - ndjson: {target: "", overwrite_keys: true}
+    fields_under_root: true
+    fields: {attack: portscan}
+    processors:
+      - dissect:
+          tokenizer: "/home/naomi/thesis-lab/%{dataset}/%{logtype}.log"
+          field: "log.file.path"
+          target_prefix: ""
+
+  - type: filestream
+    id: dns-json
+    paths:
+      - /home/naomi/elk_json/dns/*/*.log
+    parsers:
+      - ndjson: {target: "", overwrite_keys: true}
+    fields_under_root: true
+    fields: {attack: dns}
+    processors:
+      - dissect:
+          tokenizer: "/home/naomi/elk_json/dns/%{dataset}/%{logtype}.log"
+          field: "log.file.path"
+          target_prefix: ""
+
+  - type: filestream
+    id: ssh-json
+    paths:
+      - /home/naomi/elk_json/ssh/*/*.log
+    parsers:
+      - ndjson: {target: "", overwrite_keys: true}
+    fields_under_root: true
+    fields: {attack: ssh}
+    processors:
+      - rename:
+          fields:
+            - {from: "client", to: "ssh_client"}
+            - {from: "server", to: "ssh_server"}
+            - {from: "version", to: "ssh_version"}
+          ignore_missing: true
+          fail_on_error: false
+      - dissect:
+          tokenizer: "/home/naomi/elk_json/ssh/%{dataset}/%{logtype}.log"
+          field: "log.file.path"
+          target_prefix: ""
+
+  - type: filestream
+    id: exfil-json
+    paths:
+      - /home/naomi/elk_json/exfil/*/*.log
+    parsers:
+      - ndjson: {target: "", overwrite_keys: true}
+    fields_under_root: true
+    fields: {attack: exfil}
+    processors:
+      - dissect:
+          tokenizer: "/home/naomi/elk_json/exfil/%{dataset}/%{logtype}.log"
+          field: "log.file.path"
+          target_prefix: ""
+
+processors:
+  - timestamp:
+      field: ts
+      layouts:
+        - UNIX
+      ignore_failure: false
+  - drop_fields:
+      fields: ["ts"]
+      ignore_missing: true
+
+setup.ilm.enabled: false
+setup.template.name: "zeek"
+setup.template.pattern: "zeek-*"
+
+output.elasticsearch:
+  hosts: ["https://10.0.151.128:9200"]
+  username: "elastic"
+  password: "${ES_PWD}"
+  ssl.ca_trusted_fingerprint: "9f90f8ea0e5ace09891e3358404840c5d8043dee012eeb307f30aa140132e26b"
+  index: "zeek-%{[attack]}-%{[logtype]}"
