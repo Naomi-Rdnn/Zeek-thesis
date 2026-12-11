@@ -12,10 +12,13 @@
 |---|---|
 | `zeek/thesis/` | Zeek-ийн илрүүлэх багц: `scan.zeek`, `trw.zeek`, `upsd.zeek`, `ssh_bruteforce.zeek`, `dns_tunnel.zeek`, `exfil.zeek`, `config.zeek` |
 | `zeek/local-additions.zeek`, `local.zeek` | Zeek-д багцыг ачаалах тохиргоо |
-| `analysis/` | Үнэлгээний код (`evaluate.py`), хэвийн урсгалаас босго тохируулах `thresholds_A2.zeek`, `netinfo.zeek` |
-| `traffic/` | Халдлагын хувилбар болон хэвийн урсгал үүсгэх скрипт, ground truth бичих `gt_run.sh` |
+| `analysis/` | Үнэлгээний код `evaluate.py`, `make_netinfo.py`, хэвийн урсгалаас тохируулсан босго `thresholds_A2.zeek`, `netinfo.zeek`, `ssh_calib.zeek`, `run_grid.sh` |
+| `traffic/` | Port scan, SSH халдлагын хувилбар (`scenarios_*.sh`), хэвийн урсгал (`benign_traffic.py`, `service_outage.sh`), ground truth бичих `gt_run.sh` |
+| `benign_dns.py`, `benign_exfil.py`, `dns_exfil.sh` | DNS болон өгөгдөл гадагш илгээх туршилтын хэвийн урсгал, халдлагын скрипт |
 | `results/ssh/`, `results/dns/`, `results/exfil/` | Туршилт тус бүрийн тохиргоо ба үнэлгээний скрипт |
-| `convert.py`, `filebeat.yml` | Zeek-ийн лог руу өгөгдөл дамжуулах туслах файлууд |
+| `convert.py`, `filebeat.yml` | Zeek-ийн логийг JSON болгож Filebeat-ээр Elasticsearch-д оруулах файлууд. Нууц үгийг `ES_PWD` орчны хувьсагчаар өгнө |
+| `screenshots/` | Тайланд ашигласан терминал, Kibana-ийн дэлгэцийн зургууд (файл бүрийн тайлбар `screenshots/README.md`-д) |
+| `kibana/export.ndjson` | Kibana-ийн хадгалсан объектууд (Stack Management, Saved Objects, Import-оор оруулна) |
 
 ## Zeek багцыг ажиллуулах
 
